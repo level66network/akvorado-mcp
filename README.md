@@ -33,6 +33,9 @@ docker run --rm -p 127.0.0.1:8080:8080 \
 
 Or build the binary with `make build`.
 
+Images are tagged `latest` and, for releases, `vYY.MM.XX` (year, month,
+number).
+
 ## Tools
 
 | Tool | Purpose |
