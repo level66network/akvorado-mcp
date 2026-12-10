@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -212,5 +213,30 @@ func TestDocumentRejectsHTML(t *testing.T) {
 	}, nil)
 	if _, err := c.Document(context.Background(), "console"); err == nil {
 		t.Error("HTML accepted as documentation")
+	}
+}
+
+func TestHeadersOverPlainHTTPAreWarnedAbout(t *testing.T) {
+	var logged strings.Builder
+	previous := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logged, nil)))
+	t.Cleanup(func() { slog.SetDefault(previous) })
+
+	for _, c := range []struct {
+		url     string
+		headers http.Header
+		warns   bool
+	}{
+		{"http://console.example", http.Header{"Authorization": {"Bearer x"}}, true},
+		{"https://console.example", http.Header{"Authorization": {"Bearer x"}}, false},
+		{"http://console.example", nil, false},
+	} {
+		logged.Reset()
+		if _, err := akvorado.New(akvorado.Options{BaseURL: c.url, Headers: c.headers}); err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Contains(logged.String(), "cleartext"); got != c.warns {
+			t.Errorf("%s with %d headers: warned = %v, log = %q", c.url, len(c.headers), got, logged.String())
+		}
 	}
 }
