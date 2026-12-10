@@ -36,6 +36,15 @@ Or build the binary with `make build`.
 Images are tagged `latest` and, for releases, `vYY.MM.XX` (year, month,
 number).
 
+Each release also has Linux binaries for amd64 and arm64 on its
+[releases page](https://github.com/level66network/akvorado-mcp/releases), with
+`SHA256SUMS` and a build attestation. Check one with:
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS
+gh attestation verify akvorado-mcp_vYY.MM.XX_linux_amd64.tar.gz --repo level66network/akvorado-mcp
+```
+
 ## Tools
 
 | Tool | Purpose |
