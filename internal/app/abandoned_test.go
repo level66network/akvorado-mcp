@@ -14,7 +14,11 @@ import (
 	"github.com/level66network/akvorado-mcp/internal/app"
 )
 
-const patience = 5 * time.Second
+const (
+	patience   = 5 * time.Second
+	lateStart  = 50 * time.Millisecond
+	retryAfter = 10 * time.Millisecond
+)
 
 // hanging serves MCP in front of a console that never answers. It reports the
 // queries that arrive and those that are given up.
@@ -86,12 +90,35 @@ func TestAbandonedCallsAreCancelled(t *testing.T) {
 	}
 }
 
+// holdSlot keeps one call in flight until the context ends. A call that is
+// turned away, as when a probe took its slot first, asks again: the test needs
+// every slot taken before it looks for the refusal.
+func holdSlot(ctx context.Context, url string) {
+	for ctx.Err() == nil {
+		if status, _ := callTool(ctx, url, "2025-06-18"); status != http.StatusServiceUnavailable {
+			return
+		}
+		select {
+		case <-ctx.Done():
+		case <-time.After(retryAfter):
+		}
+	}
+}
+
 func TestConcurrentCallsAreCapped(t *testing.T) {
 	url, arrived, abandoned := hanging(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	for range app.MaxConcurrentCalls {
-		go func() { _, _ = callTool(ctx, url, "2025-06-18") }()
+	for i := range app.MaxConcurrentCalls {
+		// The last call comes late, as on a slow runner: a probe has taken its
+		// slot by then.
+		late := i == app.MaxConcurrentCalls-1
+		go func() {
+			if late {
+				time.Sleep(lateStart)
+			}
+			holdSlot(ctx, url)
+		}()
 	}
 	// Only as many queries as the client allows reach the console, the other
 	// calls wait for their turn.
