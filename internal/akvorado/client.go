@@ -63,6 +63,9 @@ func New(options Options) (*Client, error) {
 	if base.User != nil || base.RawQuery != "" || base.Fragment != "" {
 		return nil, errors.New("invalid Akvorado URL: credentials, query and fragment are not allowed")
 	}
+	if base.Scheme == "http" && len(options.Headers) > 0 {
+		slog.Warn("authentication headers are sent in cleartext: use https unless the network is trusted")
+	}
 	timeout := options.Timeout
 	if timeout == 0 {
 		timeout = defaultTimeout
