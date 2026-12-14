@@ -181,3 +181,39 @@ func TestSankeyFitsWideLabels(t *testing.T) {
 		t.Errorf("rate lost: %q", got)
 	}
 }
+
+// Interface descriptions often differ only at their end.
+func TestSankeyTellsSimilarNamesApart(t *testing.T) {
+	r := chartdraw.PNG(10, 10)
+	r.SetFont(charts.GetDefaultFont())
+	first := fitLabel(r, "Transit: Example Carrier Frankfurt port 1", "999 Gbit/s")
+	second := fitLabel(r, "Transit: Example Carrier Frankfurt port 2", "999 Gbit/s")
+	if first == second {
+		t.Errorf("both labelled %q", first)
+	}
+}
+
+func TestSankeyWritesEachHeadingOnce(t *testing.T) {
+	heading := func(flows ...Flow) []color.Color {
+		data, err := RenderSankey(sankey(flows...))
+		if err != nil {
+			t.Fatal(err)
+		}
+		img, err := png.Decode(bytes.NewReader(data))
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := []color.Color{}
+		for y := titleLine + 8; y < headerSize-8; y++ {
+			for x := range img.Bounds().Dx() {
+				out = append(out, img.At(x, y))
+			}
+		}
+		return out
+	}
+	one := heading(flow(5, "a", "b"))
+	many := heading(flow(5, "a", "b"), flow(5, "c", "d"), flow(5, "e", "f"))
+	if !slices.Equal(one, many) {
+		t.Error("headings change with the number of bars")
+	}
+}

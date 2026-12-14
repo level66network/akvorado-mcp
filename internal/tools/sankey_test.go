@@ -52,6 +52,9 @@ func TestSankeyRejects(t *testing.T) {
 		{"limit", &fakeAPI{}, map[string]any{"dimensions": two, "limit": 26}},
 		{"units", &fakeAPI{}, map[string]any{"dimensions": two, "units": "inl2%"}},
 		{"no data", &fakeAPI{tables: []akvorado.Table{{}}}, map[string]any{"dimensions": two}},
+		// Traffic too small to show is no data either.
+		{"no data", &fakeAPI{tables: []akvorado.Table{{Rows: [][]string{{"a", "b"}}, Xps: []int64{0}, Axis: []int{1}}}},
+			map[string]any{"dimensions": two}},
 	}
 	for _, tc := range cases {
 		text, image, failed := sankeyResult(t, tc.api, tc.args)

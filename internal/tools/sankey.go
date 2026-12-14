@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -47,7 +48,8 @@ func (h handlers) trafficSankey(ctx context.Context, _ *mcp.CallToolRequest, in 
 	if err != nil {
 		return nil, nil, err
 	}
-	if len(data.Rows) == 0 {
+	// Rates below one unit per second round to 0 and have no width.
+	if !slices.ContainsFunc(data.Rows, func(row topRow) bool { return row.Average > 0 }) {
 		return nil, nil, errors.New("no data in this range, so there is nothing to draw")
 	}
 	image, err := chart.RenderSankey(sankeySpec(data, in.Dimensions))

@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	maxBarName  = 22
+	maxBarName  = 40
 	bandOpacity = 115
 	backOpacity = 210
 	titleSize   = 14
@@ -99,16 +99,30 @@ func text(r chartdraw.Renderer, body string, x, y int, size float64, c drawing.C
 // drawHeadings writes the title and names each column above its bars.
 func drawHeadings(r chartdraw.Renderer, spec SankeySpec, bars []sankeyBar) {
 	text(r, spec.Title, padding, titleLine, titleSize, inkColor)
-	for _, bar := range bars {
-		text(r, spec.Columns[bar.column], bar.x, headingLine, headingSize, mutedColor)
+	// Bars come column by column. Text drawn twice on one spot looks smeared.
+	for i, bar := range bars {
+		if i == 0 || bar.column != bars[i-1].column {
+			text(r, spec.Columns[bar.column], bar.x, headingLine, headingSize, mutedColor)
+		}
 	}
+}
+
+// shortenMiddle keeps the start and the end of a name, as names that start
+// alike often differ only at their end.
+func shortenMiddle(name string, limit int) string {
+	runes := []rune(name)
+	if len(runes) <= limit {
+		return name
+	}
+	tail := (limit - 1) / 2
+	return string(runes[:limit-1-tail]) + "…" + string(runes[len(runes)-tail:])
 }
 
 // fitLabel shortens the name until it fits, with the value, beside a bar.
 func fitLabel(r chartdraw.Renderer, name, value string) string {
 	r.SetFontSize(labelSize)
 	for limit := maxBarName; ; limit-- {
-		body := shortenTo(name, limit) + "  " + value
+		body := shortenMiddle(name, limit) + "  " + value
 		if limit == 1 || r.MeasureText(body).Width() <= labelRoom-2*labelSpace {
 			return body
 		}
