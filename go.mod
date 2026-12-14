@@ -1,6 +1,6 @@
 module github.com/level66network/akvorado-mcp
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/go-analyze/charts v0.6.4
