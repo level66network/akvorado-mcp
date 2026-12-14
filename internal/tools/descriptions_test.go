@@ -25,7 +25,7 @@ func TestDataToolsNameTheirSource(t *testing.T) {
 			t.Errorf("%s: %q does not name the data source", tool.Name, tool.Description)
 		}
 	}
-	if checked != 7 {
+	if checked != 8 {
 		t.Errorf("checked %d tools", checked)
 	}
 }

@@ -55,6 +55,7 @@ gh attestation verify akvorado-mcp_vYY.MM.XX_linux_amd64.tar.gz --repo level66ne
 | `compare_traffic` | Largest increases and drops between two time ranges |
 | `explain_spike` | Find a spike and what is behind it |
 | `traffic_chart` | Graph as PNG |
+| `traffic_sankey` | Sankey diagram of traffic paths as PNG |
 | `traffic_report` | Totals and top lists |
 | `filter_help`, `validate_filter`, `complete_filter` | Write filters |
 
@@ -70,7 +71,7 @@ than in the console.
 | `AKVORADO_CONTEXT_FILE` | `-context-file` | Notes about your network, at most 16 KiB |
 | `AKVORADO_HIDE_DIMENSIONS` | `-hide-dimensions` | Dimensions that cannot be queried, comma-separated |
 | `AKVORADO_MAX_RANGE` | `-max-range` | Longest range per query, like `12h` or `30d` |
-| `AKVORADO_DISABLE_CHARTS` | `-disable-charts` | Leave out `traffic_chart`, for clients without image support |
+| `AKVORADO_DISABLE_CHARTS` | `-disable-charts` | Leave out `traffic_chart` and `traffic_sankey`, for clients without image support |
 | `MCP_LISTEN` | `-listen` | Serve HTTP on this address instead of stdio |
 | `MCP_AUTH_TOKEN` | | Bearer token for HTTP clients, at least 16 characters |
 | | `-allow-unauthenticated` | Allow a non-loopback listener without a token |

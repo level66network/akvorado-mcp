@@ -93,10 +93,12 @@ func timeAxis(times []time.Time) []string {
 	return labels
 }
 
-func shorten(name string) string {
+func shorten(name string) string { return shortenTo(name, maxName) }
+
+func shortenTo(name string, limit int) string {
 	runes := []rune(name)
-	if len(runes) <= maxName {
+	if len(runes) <= limit {
 		return name
 	}
-	return string(runes[:maxName-1]) + "…"
+	return string(runes[:limit-1]) + "…"
 }

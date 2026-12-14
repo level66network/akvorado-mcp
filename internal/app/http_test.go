@@ -51,7 +51,7 @@ func listTools(url, token string) (int, error) {
 
 func TestHTTPWithToken(t *testing.T) {
 	url := serve(t, "t0ken")
-	if n, err := listTools(url, "t0ken"); err != nil || n != 10 {
+	if n, err := listTools(url, "t0ken"); err != nil || n != 11 {
 		t.Errorf("tools = %d, %v", n, err)
 	}
 	for _, wrong := range []string{"", "t0ken2", "t0ke"} {
@@ -62,7 +62,7 @@ func TestHTTPWithToken(t *testing.T) {
 }
 
 func TestHTTPWithoutToken(t *testing.T) {
-	if n, err := listTools(serve(t, ""), ""); err != nil || n != 10 {
+	if n, err := listTools(serve(t, ""), ""); err != nil || n != 11 {
 		t.Errorf("tools = %d, %v", n, err)
 	}
 }

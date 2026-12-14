@@ -35,7 +35,7 @@ type Options struct {
 	// MaxRange is the longest range one query may cover, so that tools can keep
 	// the ranges they choose themselves within it. Zero means no limit.
 	MaxRange time.Duration
-	// DisableCharts leaves out the tool that answers with an image.
+	// DisableCharts leaves out the tools that answer with an image.
 	DisableCharts bool
 }
 
@@ -48,7 +48,8 @@ type handlers struct {
 
 // Names lists the tools Register can add.
 var Names = []string{
-	"describe_schema", "top_traffic", "traffic_over_time", "traffic_chart", "compare_traffic",
+	"describe_schema", "top_traffic", "traffic_over_time", "traffic_chart", "traffic_sankey",
+	"compare_traffic",
 	"explain_spike", "traffic_report", "filter_help", "validate_filter", "complete_filter",
 }
 
@@ -59,6 +60,7 @@ func Register(server *mcp.Server, api API, options Options) {
 	addTrafficTools(server, h)
 	if !options.DisableCharts {
 		addChart(server, h)
+		addSankey(server, h)
 	}
 	addFilterTools(server, h)
 }

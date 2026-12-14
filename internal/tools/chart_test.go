@@ -87,8 +87,8 @@ func TestChartsCanBeDisabled(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tool := range listed.Tools {
-		if tool.Name == "traffic_chart" {
-			t.Error("traffic_chart is still offered")
+		if tool.Name == "traffic_chart" || tool.Name == "traffic_sankey" {
+			t.Errorf("%s is still offered", tool.Name)
 		}
 	}
 	if len(listed.Tools) == 0 {
