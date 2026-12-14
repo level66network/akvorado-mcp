@@ -92,7 +92,7 @@ func parseFlags(args []string, getenv func(string) string, output io.Writer) (fl
 	text(&values.contextFile, "context-file", "AKVORADO_CONTEXT_FILE", "text file describing your network to the assistant")
 	text(&values.hidden, "hide-dimensions", "AKVORADO_HIDE_DIMENSIONS", "comma-separated dimensions that cannot be queried")
 	text(&values.maxRange, "max-range", "AKVORADO_MAX_RANGE", "longest time range of one query, like 12h or 30d")
-	flags.BoolVar(&values.disableCharts, "disable-charts", chartsOff, "leave out traffic_chart, for models that cannot take images (AKVORADO_DISABLE_CHARTS)")
+	flags.BoolVar(&values.disableCharts, "disable-charts", chartsOff, "leave out traffic_chart and traffic_sankey, for models that cannot take images (AKVORADO_DISABLE_CHARTS)")
 	flags.BoolVar(&values.unauthenticated, "allow-unauthenticated", false, "listen on a non-loopback address without MCP_AUTH_TOKEN")
 	if err := flags.Parse(args); err != nil {
 		return flagValues{}, err

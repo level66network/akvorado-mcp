@@ -29,6 +29,8 @@ var wantArguments = map[string]map[string]string{
 		"points": `"default":60,"maximum":500,"minimum":5,"type":"integer"`},
 	"traffic_chart": {"dimensions": columns, "units": anyUnits,
 		"limit": `"default":8,"maximum":15,"minimum":0,"type":"integer"`},
+	"traffic_sankey": {"dimensions": `"items":{"type":"string"},"minItems":2,"type":"array"`, "units": summableUnits, "rank_by": ranks,
+		"limit": `"default":10,"maximum":25,"minimum":0,"type":"integer"`, "truncate_v4": truncateV4, "truncate_v6": truncateV6},
 	"compare_traffic": {"dimensions": someColumns, "units": summableUnits, "limit": rowLimit,
 		"truncate_v4": truncateV4, "truncate_v6": truncateV6, "rank_by": ""},
 	"explain_spike": {"units": summableUnits, "limit": `"default":3,"minimum":0,"type":"integer"`},
@@ -128,6 +130,7 @@ func TestUnsetValuesAreAcceptedByEveryTool(t *testing.T) {
 		"top_traffic":     {{"dimensions": one, "truncate_v4": 0, "truncate_v6": 0}},
 		"traffic_chart":   {{"dimensions": nil, "units": "", "limit": 0}},
 		"explain_spike":   {{"units": ""}},
+		"traffic_sankey":  {{"dimensions": []string{"SrcAS", "DstAS"}, "truncate_v4": 0, "units": "", "limit": 0}},
 	}
 	for tool, calls := range cases {
 		for _, args := range calls {

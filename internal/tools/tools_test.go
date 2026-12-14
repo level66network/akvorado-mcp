@@ -364,6 +364,7 @@ func TestAPIErrorsReachTheModel(t *testing.T) {
 		"traffic_over_time": {},
 		"compare_traffic":   {"dimensions": []string{"Foo"}},
 		"traffic_chart":     {},
+		"traffic_sankey":    {"dimensions": []string{"Foo", "Bar"}},
 		"traffic_report":    {},
 		"validate_filter":   {"filter": "x"},
 		"complete_filter":   {"what": "column"},

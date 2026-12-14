@@ -40,6 +40,11 @@ var (
 		"units": units(allUnits),
 		"limit": {between(0, maxLayers), byDefault(defaultLayers)},
 	}
+	sankeyArguments = constraints{
+		"dimensions": {atLeastItems(2)}, "units": units(summableUnits), "rank_by": rankBy(),
+		"limit":       {between(0, maxSankeyPaths), byDefault(defaultLimit)},
+		"truncate_v4": prefix(maxTruncateV4), "truncate_v6": prefix(maxTruncateV6),
+	}
 	compareArguments = constraints{
 		"dimensions": {notEmpty}, "units": units(summableUnits), "limit": rowCount(defaultLimit),
 		"truncate_v4": prefix(maxTruncateV4), "truncate_v6": prefix(maxTruncateV6),
@@ -101,7 +106,11 @@ func between(low, high int) constraint {
 	}
 }
 
-func notEmpty(s *jsonschema.Schema) { s.MinItems = jsonschema.Ptr(1) }
+func notEmpty(s *jsonschema.Schema) { atLeastItems(1)(s) }
+
+func atLeastItems(count int) constraint {
+	return func(s *jsonschema.Schema) { s.MinItems = jsonschema.Ptr(count) }
+}
 
 func oneOf(values []string) constraint {
 	return func(s *jsonschema.Schema) {

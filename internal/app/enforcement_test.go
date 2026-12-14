@@ -31,16 +31,21 @@ func TestServerAppliesLimits(t *testing.T) {
 		Hidden: []string{"SrcAddr"}, MaxRange: time.Hour,
 	}})
 	ctx := context.Background()
-	for want, args := range map[string]map[string]any{
-		"hidden":   {"dimensions": []string{"SrcAddr"}},
-		"too long": {"dimensions": []string{"SrcAS"}, "last": "2h"},
+	for _, tc := range []struct {
+		tool, want string
+		args       map[string]any
+	}{
+		{"top_traffic", "hidden", map[string]any{"dimensions": []string{"SrcAddr"}}},
+		{"top_traffic", "too long", map[string]any{"dimensions": []string{"SrcAS"}, "last": "2h"}},
+		{"traffic_sankey", "hidden", map[string]any{"dimensions": []string{"SrcAddr", "SrcAS"}}},
+		{"traffic_sankey", "too long", map[string]any{"dimensions": []string{"SrcAS", "DstAS"}, "last": "2h"}},
 	} {
-		result, err := client.CallTool(ctx, &mcp.CallToolParams{Name: "top_traffic", Arguments: args})
+		result, err := client.CallTool(ctx, &mcp.CallToolParams{Name: tc.tool, Arguments: tc.args})
 		if err != nil || !result.IsError {
-			t.Fatalf("%s: result = %+v, %v", want, result, err)
+			t.Fatalf("%s %s: result = %+v, %v", tc.tool, tc.want, result, err)
 		}
-		if text := result.Content[0].(*mcp.TextContent).Text; !strings.Contains(text, want) {
-			t.Errorf("error = %s, want %q", text, want)
+		if text := result.Content[0].(*mcp.TextContent).Text; !strings.Contains(text, tc.want) {
+			t.Errorf("%s: error = %s, want %q", tc.tool, text, tc.want)
 		}
 	}
 	if graphs.Load() != 0 {
